@@ -1,0 +1,147 @@
+name: CI / CLI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cli-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cli-quality:
+    name: CLI - Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
+
+  # Coverage runs in its own job (mirrors the mars repo pattern) so PRs get
+  # fmt/clippy/test feedback without waiting for the instrumented build.
+
+  cli-coverage:
+    name: CLI - Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          # Distinct key: this job builds into target/llvm-cov-target/ and
+          # would otherwise evict cli-quality's target/ cache entries.
+          key: cli-coverage
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+
+      # Interim gate: workspace line coverage is ~48% today (open-md-cli and
+      # open-md-mcp are near 0%), so 45 keeps CI green while coverage grows
+      # toward the 80% target used in mars. Raise as tests are added.
+      - name: Rust coverage
+        run: |
+          run_coverage() {
+            cargo llvm-cov \
+              --workspace --tests \
+              --lcov --output-path lcov.info \
+              --fail-under-lines 45
+          }
+          # A killed test child can leave a truncated profraw that fails
+          # llvm-profdata merge — clean first and retry once on failure.
+          cargo llvm-cov clean
+          run_coverage || {
+            echo '::warning::coverage run failed; cleaning profraw and retrying once'
+            cargo llvm-cov clean
+            run_coverage
+          }
+          cargo llvm-cov report
+          cargo llvm-cov report --html --output-dir coverage/html
+
+      - name: Upload Rust coverage report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: test-coverage-rust
+          path: |
+            lcov.info
+            coverage/html/
+          if-no-files-found: warn
+
+  cli-build:
+    name: CLI - Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # Release binaries are only needed for the master-branch release job;
+    # PRs are covered by the `cli-quality` job.
+    if: github.event_name != 'pull_request'
+    needs: cli-quality
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - macos-26-intel
+          - ubuntu-latest
+          - ubuntu-26.04-arm
+          - windows-latest
+          - windows-11-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Build open-md binary (release)
+        run: cargo build --release -p open-md-cli
+
+      - name: Rename binary for release
+        shell: bash
+        run: |
+          case "${{ matrix.os }}" in
+            ubuntu-latest) mv target/release/open-md cli-open-md-x86_64-unknown-linux-gnu ;;
+            ubuntu-26.04-arm) mv target/release/open-md cli-open-md-aarch64-unknown-linux-gnu ;;
+            macos-latest) mv target/release/open-md cli-open-md-aarch64-apple-darwin ;;
+            macos-26-intel) mv target/release/open-md cli-open-md-x86_64-apple-darwin ;;
+            windows-latest) mv target/release/open-md.exe cli-open-md-x86_64-pc-windows-msvc.exe ;;
+            windows-11-arm) mv target/release/open-md.exe cli-open-md-aarch64-pc-windows-msvc.exe ;;
+          esac
+
+      - name: Upload CLI binary
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cli-open-md-${{ matrix.os }}
+          path: cli-open-md-*
+          if-no-files-found: error
+          retention-days: 7
