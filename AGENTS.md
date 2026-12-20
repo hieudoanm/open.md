@@ -28,7 +28,7 @@ page. Single Rust binary, no Node.js or runtime dependencies.
   plugin shelling out to the `open-md` CLI)
 - `packages/landing` — Next.js marketing/docs site → GitHub Pages
 - `packages/desktop` — desktop app wrapper
-- `packages/styles/md.scss` — `md.css` stylesheet source (standalone pnpm project;
+- `packages/libs/md.scss` — `md.css` stylesheet source (standalone pnpm project;
   compiled copy embedded in `open-md-theme`)
 - `packages/landing/docs/` — per-topic docs (architecture, markdown, mcp,
   graph, theming, wiki)

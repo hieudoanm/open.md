@@ -205,8 +205,8 @@ The full docs live in [`packages/landing/docs/`](packages/landing/docs/) and are
 ## Theming
 
 Markdown typography and its palettes come from
-[`md.css`](https://github.com/hieudoanm/open.md/tree/main/packages/styles/md.scss) —
-the Sass module migrated into this repo at `packages/styles/md.scss` (light default,
+[`md.css`](https://github.com/hieudoanm/open.md/tree/main/packages/libs/md.scss) —
+the Sass module migrated into this repo at `packages/libs/md.scss` (light default,
 `md-dark`, plus six colour themes), with the compiled stylesheet embedded in
 the binary.
 The site chrome has its own light/dark tokens. The theme toggle persists in

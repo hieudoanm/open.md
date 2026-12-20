@@ -8,6 +8,6 @@
 - **Graph artifacts** — `graph.html` (canvas viewer), `graph.json`
   (nodes/edges), `graph.dot`.
 - **Site output** — static HTML/CSS/JS tree; theme assets embedded from
-  `open-md-theme` (`md.css` compiled from `packages/styles/md.scss`).
+  `open-md-theme` (`md.css` compiled from `packages/libs/md.scss`).
 - **Pipeline state** — `open-md-wiki`/`open-md-grobid` keep resumable
   progress state over their corpora.

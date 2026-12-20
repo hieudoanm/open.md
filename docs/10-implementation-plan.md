@@ -8,7 +8,7 @@ Delivered phases:
 4. **CLI/MCP** — `open-md-cli`, `open-md-mcp` tools.
 5. **Ingestion** — `open-md-wiki`, `open-md-grobid` pipelines.
 6. **Web** — `packages/landing` docs site, `packages/desktop`,
-   `open-md-landing` OG assets, `packages/styles/md.scss`.
+   `open-md-landing` OG assets, `packages/libs/md.scss`.
 
 Future candidates: richer frontmatter fields, plugin/theme system,
 search indexing.

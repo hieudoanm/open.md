@@ -1,6 +1,6 @@
 # md.css
 
-> Lives in the [`open-md`](../..) repository at `packages/styles/md.scss`. It is a
+> Lives in the [`open-md`](../..) repository at `packages/libs/md.scss`. It is a
 > standalone pnpm project — the Cargo workspace ignores it. `open-md` embeds
 > a compiled copy at `crates/open-md-theme/assets/md.css`; after changing
 > styles here, run `pnpm run build` and copy `dist/md.css` there to ship the

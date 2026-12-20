@@ -1,4 +1,4 @@
-# AGENTS.md — packages/styles/tw.css
+# AGENTS.md — packages/libs/tw.css
 
 Tiered Tailwind CSS build (`nano ⊂ micro ⊂ lite ⊂ standard ⊂ full`).
 

@@ -1,4 +1,4 @@
-# AGENTS.md — packages/styles/base.css
+# AGENTS.md — packages/libs/base.css
 
 Element-only base stylesheet. No classes, no scoping: every HTML tag gets neutral,
 themeable defaults resolved through `--base-*` tokens, emitted inside `@layer base`

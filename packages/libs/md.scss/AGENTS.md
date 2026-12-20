@@ -2,7 +2,7 @@
 
 ## Overview
 
-This module was migrated into the `open-md` repository (`packages/styles/md.scss`). It
+This module was migrated into the `open-md` repository (`packages/libs/md.scss`). It
 remains a **standalone pnpm project** — the Cargo workspace does not build
 it. `open-md` ships a compiled copy embedded at
 `crates/open-md-theme/assets/md.css`; after stylesheet changes, run
