@@ -209,7 +209,7 @@ importers:
 
   crates/open-md-wasm: {}
 
-  packages/desktop:
+  packages/apps/web:
     dependencies:
       next:
         specifier: 16.5.3

@@ -67,7 +67,7 @@ No configuration, no Node.js, no runtime dependencies — one Rust binary.
 - **PDF → Markdown** — `open-md grobid` converts PDF articles via GROBID into
   Markdown with citation metadata, indexes them into a searchable corpus, and
   serves the corpus to AI agents over MCP. A Tauri desktop app
-  (`packages/desktop`) wraps the same pipeline in a native PDF dropzone.
+  (`packages/apps/web`) wraps the same pipeline in a native PDF dropzone.
 - **MCP server** — `open-md-mcp` exposes build/inspect tools to AI agents.
 
 See the full list in [features](packages/landing/docs/guide/features.md).
