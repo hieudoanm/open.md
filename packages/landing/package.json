@@ -26,7 +26,7 @@
     "@codemirror/view": "6.44.3",
     "d3-force": "3.0.1",
     "daisyui": "5.8.3",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "file-saver": "2.0.5",
     "github-markdown-css": "5.9.0",
     "marked": "18.4.2",
