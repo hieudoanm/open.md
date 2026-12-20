@@ -1,0 +1,128 @@
+name: CI / Editors Extensions
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-editors-extensions-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-vscode:
+    name: Extension - VS Code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build open-md-wasm bindings
+        run: pnpm --filter @open-md/wasm run build:wasm
+
+      - name: Package vsix
+        run: pnpm --filter open-md-vscode package
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extension-vscode-open-md
+          path: packages/extensions/editors/vscode/build/*.vsix
+          if-no-files-found: error
+          retention-days: 7
+  extension-zed:
+    name: Extension - Zed
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Package extension
+        run: make -C packages/extensions/editors/zed package
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extension-zed-open-md
+          path: packages/extensions/editors/zed/download/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+  extension-jetbrains:
+    name: Extension - JetBrains
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+
+      - name: Cache Gradle
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/extensions/editors/jetbrains/**/*.gradle*', 'packages/extensions/editors/jetbrains/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Build plugin
+        working-directory: packages/extensions/editors/jetbrains
+        run: ./gradlew buildPlugin test koverVerify --no-daemon --console=plain
+
+      - name: Rename plugin for release
+        run: |
+          shopt -s nullglob
+          cd packages/extensions/editors/jetbrains/build/distributions
+          for f in open-md-jetbrains-*.zip; do
+            mv "$f" "extension-jetbrains-open-md-${f#open-md-jetbrains-}"
+          done
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extension-jetbrains-open-md
+          path: packages/extensions/editors/jetbrains/build/distributions/*.zip
+          if-no-files-found: error
+          retention-days: 7

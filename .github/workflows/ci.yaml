@@ -17,124 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  extension-vscode:
-    name: Extension - VS Code
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2.9.3
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 12.30.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build open-md-wasm bindings
-        run: pnpm --filter @open-md/wasm run build:wasm
-
-      - name: Package vsix
-        run: pnpm --filter open-md-vscode package
-
-      - name: Upload extension artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: extension-vscode-open-md
-          path: packages/extensions/editors/vscode/build/*.vsix
-          if-no-files-found: error
-          retention-days: 7
-
-  extension-zed:
-    name: Extension - Zed
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-wasip2
-
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2.9.3
-
-      - name: Package extension
-        run: make -C packages/extensions/editors/zed package
-
-      - name: Upload extension artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: extension-zed-open-md
-          path: packages/extensions/editors/zed/download/*.tar.gz
-          if-no-files-found: error
-          retention-days: 7
-
-  extension-jetbrains:
-    name: Extension - JetBrains
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25.0.5+100000002.0.LTS'
-
-      - name: Cache Gradle
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/extensions/editors/jetbrains/**/*.gradle*', 'packages/extensions/editors/jetbrains/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: ${{ runner.os }}-gradle-
-
-      - name: Build plugin
-        working-directory: packages/extensions/editors/jetbrains
-        run: ./gradlew buildPlugin test koverVerify --no-daemon --console=plain
-
-      - name: Rename plugin for release
-        run: |
-          shopt -s nullglob
-          cd packages/extensions/editors/jetbrains/build/distributions
-          for f in open-md-jetbrains-*.zip; do
-            mv "$f" "extension-jetbrains-open-md-${f#open-md-jetbrains-}"
-          done
-
-      - name: Upload extension artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: extension-jetbrains-open-md
-          path: packages/extensions/editors/jetbrains/build/distributions/*.zip
-          if-no-files-found: error
-          retention-days: 7
-
   release:
     name: Release
-    needs:
-      - extension-vscode
-      - extension-zed
-      - extension-jetbrains
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
@@ -142,12 +26,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Download all artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          path: dist
-          pattern: '*open-md*'
-          merge-multiple: true
+      - name: Download editor extension artifacts (ci-editors-extensions)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha="${{ github.sha }}"
+          run_id=""
+          for i in $(seq 1 60); do
+            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-editors-extensions.yaml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+            [ -n "$run_id" ] && break
+            sleep 30
+          done
+          if [ -z "$run_id" ]; then
+            echo "No successful ci-editors-extensions run for ${sha}" >&2
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --jq '.artifacts[].name' | while read -r name; do
+              case "$name" in extension-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
+            done
       - name: Download CLI artifacts (ci-cli)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
