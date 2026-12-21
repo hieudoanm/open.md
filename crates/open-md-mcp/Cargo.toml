@@ -17,5 +17,5 @@ open-md-site = { path = "../open-md-site" }
 rmcp = { version = "=3.16.0", features = ["server", "schemars", "transport-io", "transport-streamable-http-server"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
-tokio = { version = "=1.54.2", features = ["macros", "rt-multi-thread", "net"] }
+tokio = { version = "=1.55.0", features = ["macros", "rt-multi-thread", "net"] }
 axum = "=0.8.9"
