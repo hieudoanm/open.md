@@ -6,7 +6,7 @@ description = "Wikipedia article → clean Markdown converter"
 license = "GPL-3.0"
 
 [dependencies]
-htmd = { version = "=0.8.0", default-features = false, features = ["rcdom"] }
+htmd = { version = "=0.8.1", default-features = false, features = ["rcdom"] }
 html5ever = "=0.40.1"
 markup5ever = "=0.40.0"
 markup5ever_rcdom = "=0.40.1"
