@@ -9,7 +9,7 @@ APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Quit a running instance (debug or bundled) so the bundle can be replaced
 # cleanly and the new build is what launches.
-osascript -e 'tell application "open-md Notes" to quit' 2>/dev/null || true
+osascript -e 'tell application "open-md Notes (Rune)" to quit' 2>/dev/null || true
 pkill -f "open-md-notes" 2>/dev/null || true
 sleep 0.5
 
@@ -18,8 +18,8 @@ if [ ! -w "$DEST" ]; then
   DEST="$HOME/Applications"
   mkdir -p "$DEST"
 fi
-rm -rf "$DEST/open-md Notes.app"
-cp -R "$APP_DIR/target/dist/open-md Notes.app" "$DEST/open-md Notes.app"
-xattr -dr com.apple.quarantine "$DEST/open-md Notes.app" 2>/dev/null || true
-open "$DEST/open-md Notes.app"
-echo "Installed and launched $DEST/open-md Notes.app"
+rm -rf "$DEST/open-md Notes (Rune).app"
+cp -R "$APP_DIR/target/dist/open-md Notes (Rune).app" "$DEST/open-md Notes (Rune).app"
+xattr -dr com.apple.quarantine "$DEST/open-md Notes (Rune).app" 2>/dev/null || true
+open "$DEST/open-md Notes (Rune).app"
+echo "Installed and launched $DEST/open-md Notes (Rune).app"

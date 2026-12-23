@@ -6,9 +6,12 @@
 #   ./scripts/install-local.sh --vscode                # VS Code extension
 #   ./scripts/install-local.sh --zed                   # Zed extension
 #   ./scripts/install-local.sh --jetbrains             # JetBrains plugin
+#   ./scripts/install-local.sh --desktop-tauri         # Tauri desktop app
+#   ./scripts/install-local.sh --desktop-rune          # native Rune app
 #
 # Requires a Rust toolchain (https://rustup.rs); editor modes also need
-# pnpm, make, or a JDK respectively. Override the CLI install prefix with
+# pnpm, make, or a JDK respectively, and the Tauri desktop mode needs pnpm
+# plus the Tauri CLI prerequisites. Override the CLI install prefix with
 # PREFIX=/usr/local ./scripts/install-local.sh
 set -euo pipefail
 
@@ -16,25 +19,31 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VSCODE_DIR="$ROOT/packages/extensions/editors/vscode"
 ZED_DIR="$ROOT/packages/extensions/editors/zed"
 JETBRAINS_DIR="$ROOT/packages/extensions/editors/jetbrains"
+TAURI_DIR="$ROOT/packages/apps/desktop/tauri"
+RUNE_DIR="$ROOT/packages/apps/desktop/rune"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'EOF'
-Usage: install-local.sh [--cli|--vscode|--zed|--jetbrains] [DEST]
+Usage: install-local.sh [--cli|--vscode|--zed|--jetbrains|--desktop-tauri|--desktop-rune] [DEST]
 
-  --cli        Build open-md + open-md-mcp and install into $PREFIX/bin
-               (default; PREFIX defaults to ~/.local)
-  --vscode     Build the VS Code extension and install
-               extension-vscode-open-md.vsix via the 'code' CLI
-  --zed        Build the Zed extension (wasm32-wasip2) and point you at
-               the source dir (Install Dev Extension — open-md-* are
-               path dependencies)
-  --jetbrains  Build the JetBrains plugin zip (./gradlew buildPlugin)
+  --cli            Build open-md + open-md-mcp and install into $PREFIX/bin
+                   (default; PREFIX defaults to ~/.local)
+  --vscode         Build the VS Code extension and install
+                   extension-vscode-open-md.vsix via the 'code' CLI
+  --zed            Build the Zed extension (wasm32-wasip2) and point you at
+                   the source dir (Install Dev Extension — open-md-* are
+                   path dependencies)
+  --jetbrains      Build the JetBrains plugin zip (./gradlew buildPlugin)
+  --desktop-tauri  Build the Tauri desktop app (pnpm + cargo) and install
+                   "open-md Notes.app" into /Applications, then launch it
+  --desktop-rune   Build the native Rune app and install
+                   "open-md Notes (Rune).app" into /Applications, then launch
 
 DEST is the download directory for --vscode and --jetbrains
-(default ~/Downloads); ignored for --cli and --zed.
+(default ~/Downloads); ignored for the other modes.
 EOF
   exit "${1:-0}"
 }
@@ -43,10 +52,12 @@ MODE=cli
 DEST=""
 for arg in "$@"; do
   case "$arg" in
-    --cli)        MODE=cli ;;
-    --vscode)     MODE=vscode ;;
-    --zed)        MODE=zed ;;
-    --jetbrains)  MODE=jetbrains ;;
+    --cli)            MODE=cli ;;
+    --vscode)         MODE=vscode ;;
+    --zed)            MODE=zed ;;
+    --jetbrains)      MODE=jetbrains ;;
+    --desktop-tauri)  MODE=desktop-tauri ;;
+    --desktop-rune)   MODE=desktop-rune ;;
     -h|--help)    usage 0 ;;
     --*)          die "Unknown flag: $arg" ;;
     *)            [ -z "$DEST" ] && DEST="$arg" || die "Unexpected argument: $arg" ;;
@@ -163,9 +174,56 @@ Next steps (JetBrains):
 EOF
 }
 
+# --- Desktop: Tauri ---------------------------------------------------------
+# Builds the Next.js static export + src-tauri shell via `pnpm tauri build`
+# and installs the produced .app bundle. The two desktop apps coexist under
+# distinct names: "open-md Notes" (Tauri) and "open-md Notes (Rune)".
+install_desktop_tauri() {
+  command -v pnpm >/dev/null 2>&1 || die "pnpm not found; install pnpm 12+"
+  command -v cargo >/dev/null 2>&1 || die "cargo not found; install Rust from https://rustup.rs"
+
+  log "Installing frontend dependencies (pnpm install)"
+  (cd "$ROOT" && pnpm install)
+
+  log "Building open-md Notes desktop app (Tauri) — this can take several minutes"
+  (cd "$TAURI_DIR" && pnpm tauri build)
+
+  local app
+  app="$(find "$TAURI_DIR/src-tauri/target/release/bundle" -name '*.app' -type d | head -1)"
+  [ -n "$app" ] && [ -d "$app" ] ||
+    die "Tauri bundle not found under $TAURI_DIR/src-tauri/target/release/bundle"
+
+  # Quit a running instance so the bundle can be replaced cleanly.
+  osascript -e 'tell application "open-md Notes" to quit' 2>/dev/null || true
+  pkill -f "open-md-desktop" 2>/dev/null || true
+  sleep 0.5
+
+  local dest="/Applications"
+  if [ ! -w "$dest" ]; then
+    dest="$HOME/Applications"
+    mkdir -p "$dest"
+  fi
+  rm -rf "$dest/open-md Notes.app"
+  cp -R "$app" "$dest/open-md Notes.app"
+  xattr -dr com.apple.quarantine "$dest/open-md Notes.app" 2>/dev/null || true
+  open "$dest/open-md Notes.app"
+  log "Installed and launched $dest/open-md Notes.app"
+}
+
+# --- Desktop: Rune ----------------------------------------------------------
+# Delegates to the app's own installer (release build → .app bundle →
+# /Applications → launch).
+install_desktop_rune() {
+  [ -f "$RUNE_DIR/scripts/install-local.sh" ] ||
+    die "Rune installer not found: $RUNE_DIR/scripts/install-local.sh"
+  bash "$RUNE_DIR/scripts/install-local.sh"
+}
+
 case "$MODE" in
-  cli)        install_cli ;;
-  vscode)     install_vscode ;;
-  zed)        install_zed ;;
-  jetbrains)  install_jetbrains ;;
+  cli)            install_cli ;;
+  vscode)         install_vscode ;;
+  zed)            install_zed ;;
+  jetbrains)      install_jetbrains ;;
+  desktop-tauri)  install_desktop_tauri ;;
+  desktop-rune)   install_desktop_rune ;;
 esac

@@ -17,7 +17,7 @@ fn main() {
         // Sidebar + editor + preview need ~860pt; below that the panes get
         // unusable.
         min_size: Some((860.0, 480.0)),
-        ..AppSpec::without_init("open-md Notes", (1200.0, 760.0), view_fn)
+        ..AppSpec::without_init("open-md Notes (Rune)", (1200.0, 760.0), view_fn)
     };
     App::new(spec).init(State::new).run();
 }

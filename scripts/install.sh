@@ -6,13 +6,17 @@
 # Options (environment variables):
 #   OPEN_MD_REF    git ref to install (default: main; use a tag like v0.1.0)
 #   OPEN_MD_REPO   repository URL (default: https://github.com/hieudoanm/open.md)
+#   OPEN_MD_MODE   install-local.sh mode (default: cli; also vscode, zed,
+#                  jetbrains, desktop-tauri, desktop-rune)
 #   PREFIX        install prefix (default: ~/.local)
 #
-# Requires curl, tar and a Rust toolchain (https://rustup.rs).
+# Requires curl, tar and a Rust toolchain (https://rustup.rs); desktop and
+# editor modes additionally need pnpm/node and platform build tools.
 set -euo pipefail
 
 REPO="${OPEN_MD_REPO:-https://github.com/hieudoanm/open.md}"
 REF="${OPEN_MD_REF:-main}"
+MODE="${OPEN_MD_MODE:-cli}"
 PREFIX="${PREFIX:-$HOME/.local}"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -45,4 +49,4 @@ SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)"
 [ -n "$SRC" ] || die "could not unpack archive"
 
 log "Building and installing (this can take a few minutes)"
-PREFIX="$PREFIX" bash "$SRC/scripts/install-local.sh"
+PREFIX="$PREFIX" bash "$SRC/scripts/install-local.sh" "--$MODE"

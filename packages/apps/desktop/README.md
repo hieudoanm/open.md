@@ -6,10 +6,10 @@ independent of the CLI Rust workspace.
 
 ## Layout
 
-| Path     | App           | Stack                                                                                   |
-| -------- | ------------- | --------------------------------------------------------------------------------------- |
-| `tauri/` | open-md Notes | Tauri 2 + Next.js 16 static export (wiki links + D3 graph over a Markdown vault)        |
-| `rune/`  | open-md Notes | Native Rust + Rune/rune-kit — Markdown editor with live preview pane (standalone crate) |
+| Path     | App                  | Stack                                                                               |
+| -------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `tauri/` | open-md Notes        | Tauri 2 + Next.js 16 static export (wiki links + D3 graph over a Markdown vault)    |
+| `rune/`  | open-md Notes (Rune) | Native Rust + Rune/rune-kit — vault editor, preview + link graph (standalone crate) |
 
 ## `tauri/` — open-md Notes
 
@@ -28,7 +28,7 @@ Key facts:
   release builds use the platform application-data directory.
 - Product name in `tauri.conf.json` is `open-md Notes` (`io.github.hieudoanm.open-md`).
 
-## `rune/` — open-md Notes (native)
+## `rune/` — open-md Notes (Rune)
 
 An Obsidian-style notes app in pure Rust: vault sidebar, `CodeEditor` pane,
 live `Markdown` preview, `[[wikilink]]` navigation with backlinks, and a

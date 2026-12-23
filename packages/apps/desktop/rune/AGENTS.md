@@ -12,7 +12,7 @@ cargo run                    # the app (binary: open-md-notes; generic dock icon
 cargo test                   # tests/{doc,vault,wiki,graph}.rs
 cargo clippy --all-targets -- -D warnings
 cargo fmt -- --check
-./scripts/package-app.sh     # release build → target/dist/open-md Notes.app
+./scripts/package-app.sh     # release build → target/dist/open-md Notes (Rune).app
 ./scripts/install-local.sh   # package + install to /Applications + launch
 ```
 
