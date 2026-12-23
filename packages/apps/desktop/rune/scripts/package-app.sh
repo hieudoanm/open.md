@@ -2,7 +2,7 @@
 # Build open-md-notes and stage a macOS .app bundle so it gets a real dock
 # icon and LaunchServices identity (a bare `cargo run` binary shows the
 # generic icon). Native architecture only — this is the local-dev packager;
-# extend ARCHES like open.pad's script if release DMGs are ever needed.
+# it also writes a drag-install DMG + checksum into target/dist/.
 #
 #   ./scripts/package-app.sh           # stage target/dist/open-md Notes (Rune).app
 set -euo pipefail
@@ -47,4 +47,25 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 codesign --force --sign - "$APP"
 
+# DMG: the app plus an /Applications symlink for drag-install, compressed UDZO.
+case "$(uname -m)" in
+  arm64)  ARCH="arm64" ;;
+  x86_64) ARCH="x86_64" ;;
+  *)      ARCH="$(uname -m)" ;;
+esac
+DMG="$DIST/open-md-notes-rune-macos-$ARCH.dmg"
+STAGING="$DIST/dmg-staging-$ARCH"
+rm -rf "$DMG" "$DMG.sha256" "$STAGING"
+mkdir -p "$STAGING"
+cp -R "$APP" "$STAGING/open-md Notes (Rune).app"
+ln -sf /Applications "$STAGING/Applications"
+hdiutil create \
+  -volname "open-md Notes (Rune)" \
+  -srcfolder "$STAGING" \
+  -ov -format UDZO \
+  "$DMG"
+rm -rf "$STAGING"
+shasum -a 256 "$DMG" | sed "s|$DIST/||" > "$DMG.sha256"
+
 echo "Wrote $APP"
+echo "Wrote $DMG"
