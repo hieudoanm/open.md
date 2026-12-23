@@ -23,9 +23,14 @@ features: wiki-style note links and an interactive graph. Notes are ordinary
   wikilink/graph logic
 - `src/data/editors/md/seed.ts` — browser-preview seed vault imported from
   `notes/*.md`
+- `src/types/` — TypeScript module declarations, including raw `.md` imports
 - `notes/` — Markdown vault used by the desktop backend in development
 - `src-tauri/` — standalone Tauri 2 crate exposing `load_vault`,
   `save_vault_note`, and `delete_vault_note`
+- `public/` — favicon, app icon, logo, manifest, and social-image assets
+- `e2e/screenshots.mjs` — Playwright capture script for deterministic app-state
+  screenshots
+- `screenshots/` — generated PNG captures of the vault, editor modes, and graph
 
 ## Commands
 
@@ -35,7 +40,10 @@ pnpm run dev       # Next.js dev server on :3000
 pnpm run build     # static export → out/
 pnpm run lint
 pnpm run typecheck
-pnpm run format    # Prettier write
+pnpm run test           # Vitest suite
+pnpm run test:coverage  # 80% line/branch/function/statement thresholds
+pnpm run format         # Prettier write
+pnpm run e2e:screenshots  # regenerate screenshots/ (run build first)
 pnpm run desktop   # tauri dev (needs Rust)
 pnpm run tauri build   # production bundles
 ```

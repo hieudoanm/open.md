@@ -27,6 +27,7 @@ export const wikiNoteTarget = (target: string): string =>
 export const titleToId = (title: string): string =>
   title
     .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .trim()
     .replace(/[^\p{L}\p{N}]+/gu, '-')

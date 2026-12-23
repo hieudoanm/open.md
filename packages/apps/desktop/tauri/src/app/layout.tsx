@@ -6,9 +6,24 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://hieudoanm.github.io/open.md/'),
   title: 'open-md Notes',
   description:
     'A local Markdown vault with wiki-style links and an interactive notes graph.',
+  manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    apple: '/icon.png',
+  },
+  openGraph: {
+    title: 'open-md Notes',
+    description:
+      'A local Markdown vault with wiki-style links and an interactive notes graph.',
+    images: ['/og.png'],
+  },
 };
 
 const RootLayout: FC<{ children: ReactNode }> = ({ children }) => (

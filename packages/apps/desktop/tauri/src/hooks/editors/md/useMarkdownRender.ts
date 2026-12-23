@@ -14,10 +14,17 @@ export const useMarkdownRender = (content: string): UseMarkdownRenderReturn => {
   useEffect(() => {
     let cancelled = false;
 
-    renderMarkdown(content).then((html) => {
-      if (cancelled) return;
-      setRendered({ content, html });
-    });
+    renderMarkdown(content).then(
+      (html) => {
+        if (cancelled) return;
+        setRendered({ content, html });
+      },
+      (error: unknown) => {
+        if (cancelled) return;
+        console.warn('[Markdown] failed to render content', error);
+        setRendered({ content, html: '' });
+      }
+    );
 
     return () => {
       cancelled = true;

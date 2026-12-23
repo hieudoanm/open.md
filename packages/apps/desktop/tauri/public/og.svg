@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#0A0A0A" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#FAFAFA"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
+    <text x="72" y="72" font-size="16" font-weight="700" letter-spacing="3">OPENMD NOTES</text>
+    <text x="1128" y="72" text-anchor="end" font-size="12" letter-spacing="2" fill="#737373">MARKDOWN VAULT</text>
+  </g>
+  <path d="M72 96H1128" stroke="#0A0A0A" stroke-opacity=".18"/>
+
+  <g transform="translate(72 178)">
+    <rect width="180" height="180" fill="#FFFFFF" rx="36"/>
+    <g transform="translate(36 47) scale(0.1688)" fill="#0A0A0A">
+      <path d="M593.8 59.1H46.2C20.7 59.1 0 79.8 0 105.2v301.5c0 25.5 20.7 46.2 46.2 46.2h547.7c25.5 0 46.2-20.7 46.1-46.1V105.2c0-25.4-20.7-46.1-46.2-46.1zM338.5 360.6H277v-120l-61.5 76.9-61.5-76.9v120H92.3V151.4h61.5l61.5 76.9 61.5-76.9h61.5v209.2zm135.3 3.1L381.5 256H443V151.4h61.5V256H566z"/>
+    </g>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
+    <text x="306" y="206" font-size="15" letter-spacing="3" fill="#737373">LOCAL-FIRST NOTES</text>
+    <text x="300" y="294" font-size="72" font-weight="700" letter-spacing="-3">open-md Notes</text>
+    <text x="306" y="350" font-size="24" fill="#555555">Markdown notes, wiki links, and a graph of your thinking.</text>
+  </g>
+
+  <g transform="translate(306 405)" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#0A0A0A">
+    <rect width="132" height="38" rx="19" fill="#0A0A0A"/>
+    <text x="66" y="25" text-anchor="middle" fill="#FFFFFF">wiki links</text>
+    <rect x="148" width="124" height="38" rx="19" fill="none" stroke="#0A0A0A" stroke-opacity=".25"/>
+    <text x="210" y="25" text-anchor="middle">backlinks</text>
+    <rect x="288" width="112" height="38" rx="19" fill="none" stroke="#0A0A0A" stroke-opacity=".25"/>
+    <text x="344" y="25" text-anchor="middle">graph</text>
+  </g>
+
+  <path d="M72 548H1128" stroke="#0A0A0A" stroke-opacity=".18"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#737373" letter-spacing="1.5">
+    <text x="72" y="576">tauri · markdown · local files</text>
+    <text x="1128" y="576" text-anchor="end">OPEN.MD</text>
+  </g>
+</svg>
