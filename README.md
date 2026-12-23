@@ -66,8 +66,9 @@ No configuration, no Node.js, no runtime dependencies — one Rust binary.
   Markdown; `scripts/examples.sh` crawls whole link graphs.
 - **PDF → Markdown** — `open-md grobid` converts PDF articles via GROBID into
   Markdown with citation metadata, indexes them into a searchable corpus, and
-  serves the corpus to AI agents over MCP. A Tauri desktop app
-  (`packages/apps/web`) wraps the same pipeline in a native PDF dropzone.
+  serves the corpus to AI agents over MCP. The Tauri app
+  (`packages/apps/desktop/tauri`) is a focused Markdown notes vault with
+  wiki-style links and a D3 graph.
 - **MCP server** — `open-md-mcp` exposes build/inspect tools to AI agents.
 
 See the full list in [features](packages/landing/docs/guide/features.md).

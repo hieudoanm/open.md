@@ -1,0 +1,17 @@
+[package]
+name = "open-md-desktop"
+version = "0.0.1"
+description = "open-md desktop notes — local Markdown vault with links and graph"
+edition = "2021"
+rust-version = "1.85"
+
+# Standalone crate: not part of the open-md Rust workspace.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.1", features = [] }
+serde = { version = "=1.0.230", features = ["derive"] }
+dirs = "=7.0.0"

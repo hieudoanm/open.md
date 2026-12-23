@@ -11,6 +11,6 @@
 | Ingestion | `open-md-wiki` (Wikipedia), `open-md-grobid` (PDF/TEI) |
 | MCP       | `open-md-mcp` — stdio JSON-RPC                         |
 | Landing   | Next.js static export → GitHub Pages                   |
-| Desktop   | `packages/apps/web` wrapper                            |
+| Desktop   | `packages/apps/desktop/tauri` notes app                |
 | Styles    | `packages/libs/md.scss` → `md.css`                     |
 | CI        | GitHub Actions: cargo checks, release, Pages           |

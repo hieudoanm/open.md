@@ -9,15 +9,7 @@ export default defineConfig({
     testTimeout: 30000,
     server: {
       deps: {
-        inline: [
-          /@codemirror\//,
-          /@lezer\//,
-          /marked/,
-          /d3-force/,
-          /d3-dispatch/,
-          /d3-quadtree/,
-          /d3-timer/,
-        ],
+        inline: [/marked/],
       },
     },
   },

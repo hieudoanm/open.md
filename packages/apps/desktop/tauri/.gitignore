@@ -1,0 +1,7 @@
+src-tauri/gen
+src-tauri/target
+out
+.next
+node_modules
+next-env.d.ts
+*.tsbuildinfo

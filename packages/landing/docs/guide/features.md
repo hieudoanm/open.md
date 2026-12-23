@@ -88,9 +88,9 @@ whole link graph from a seed article. See [Wikipedia](../content/wiki.md) and
 `open-md grobid` converts PDF articles to Markdown via GROBID — YAML frontmatter
 (title, authors, year, journal, DOI), DOI-linked references — then indexes them
 into a SQLite corpus with `search`, `stats`, and a self-contained citation-graph
-dashboard, and serves the corpus to AI agents over MCP. A Tauri desktop app in
-`packages/apps/web` wraps the same PDF → TEI → Markdown pipeline in a native
-dropzone (local only — no uploads). See [Commands](commands.md#open-md-grobid).
+dashboard, and serves the corpus to AI agents over MCP. The Tauri app in
+`packages/apps/desktop/tauri` is a focused Markdown notes vault with wiki-style
+links and a D3 graph. See [Commands](commands.md#open-md-grobid).
 
 ## MCP server
 

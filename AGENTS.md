@@ -27,7 +27,8 @@ page. Single Rust binary, no Node.js or runtime dependencies.
   embedding `open-md-markdown`), JetBrains (`open-md-jetbrains`, Kotlin
   plugin shelling out to the `open-md` CLI)
 - `packages/landing` — Next.js marketing/docs site → GitHub Pages
-- `packages/apps/web` — desktop app wrapper
+- `packages/apps/desktop/tauri` — Tauri Markdown notes app (wiki links +
+  D3 graph)
 - `packages/libs/md.scss` — `md.css` stylesheet source (standalone pnpm project;
   compiled copy embedded in `open-md-theme`)
 - `packages/landing/docs/` — per-topic docs (architecture, markdown, mcp,
