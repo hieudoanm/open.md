@@ -14,7 +14,7 @@ open-md-build = { path = "../open-md-build" }
 open-md-graph = { path = "../open-md-graph" }
 open-md-markdown = { path = "../open-md-markdown" }
 open-md-site = { path = "../open-md-site" }
-rmcp = { version = "=3.16.0", features = ["server", "schemars", "transport-io", "transport-streamable-http-server"] }
+rmcp = { version = "=3.17.0", features = ["server", "schemars", "transport-io", "transport-streamable-http-server"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 tokio = { version = "=1.55.0", features = ["macros", "rt-multi-thread", "net"] }
