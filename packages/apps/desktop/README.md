@@ -6,9 +6,10 @@ independent of the CLI Rust workspace.
 
 ## Layout
 
-| Path     | App           | Stack                                                                            |
-| -------- | ------------- | -------------------------------------------------------------------------------- |
-| `tauri/` | open-md Notes | Tauri 2 + Next.js 16 static export (wiki links + D3 graph over a Markdown vault) |
+| Path     | App           | Stack                                                                                   |
+| -------- | ------------- | --------------------------------------------------------------------------------------- |
+| `tauri/` | open-md Notes | Tauri 2 + Next.js 16 static export (wiki links + D3 graph over a Markdown vault)        |
+| `rune/`  | open-md Notes | Native Rust + Rune/rune-kit — Markdown editor with live preview pane (standalone crate) |
 
 ## `tauri/` — open-md Notes
 
@@ -26,6 +27,25 @@ Key facts:
 - Vault storage: debug builds use `./notes` (or `OPEN_MD_VAULT_DIR`);
   release builds use the platform application-data directory.
 - Product name in `tauri.conf.json` is `open-md Notes` (`io.github.hieudoanm.open-md`).
+
+## `rune/` — open-md Notes (native)
+
+An Obsidian-style notes app in pure Rust: vault sidebar, `CodeEditor` pane,
+live `Markdown` preview, `[[wikilink]]` navigation with backlinks, and a
+force-directed link graph (global/local). No webview.
+
+Key facts:
+
+- Standalone Cargo crate (`open-md-notes`), excluded from the root workspace
+  with its own `Cargo.lock`; Rune/rune-kit pinned by git revision.
+- Shares the Tauri app's on-disk vault format (`<id>.md` files): debug builds
+  use `../tauri/notes`, release builds `<data-dir>/open-md/notes`
+  (`OPEN_MD_VAULT_DIR` overrides).
+- rune-kit features: `syntax`, `markdown`, `code-editor`, `shell-layout`.
+- `scripts/install-local.sh` builds a `.app` bundle (dock icon) into
+  `/Applications`.
+- Commands: `cargo run`, `cargo test`, `cargo clippy --all-targets -- -D warnings`.
+  See `rune/README.md` and `rune/AGENTS.md`.
 
 ## Conventions
 

@@ -29,6 +29,8 @@ page. Single Rust binary, no Node.js or runtime dependencies.
 - `packages/landing` — Next.js marketing/docs site → GitHub Pages
 - `packages/apps/desktop/tauri` — Tauri Markdown notes app (wiki links +
   D3 graph)
+- `packages/apps/desktop/rune` — native Rune Markdown editor with live preview
+  (standalone crate, excluded from the workspace, own `Cargo.lock`)
 - `packages/libs/md.scss` — `md.css` stylesheet source (standalone pnpm project;
   compiled copy embedded in `open-md-theme`)
 - `packages/landing/docs/` — per-topic docs (architecture, markdown, mcp,
