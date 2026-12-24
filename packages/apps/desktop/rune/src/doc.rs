@@ -2,7 +2,7 @@
 
 /// First-launch document — exercises the Markdown features the preview
 /// renders: headings, lists, tasks, code, quotes, tables, links.
-pub const SEED: &str = "# Welcome to open-md Notes\n\nA tiny Markdown editor with a live preview.\nEverything you type on the left renders on the right.\n\n## Try it\n\n- **Bold**, *italic*, `code`, and ~~strikethrough~~\n- [A link](https://github.com/hieudoanm/open.md)\n- > a quote block\n\n```rust\nfn main() {\n    println!(\"syntax highlighted\");\n}\n```\n\n| Feature | Status |\n| ------- | ------ |\n| Editor  | works  |\n| Preview | works  |\n\n- [x] type on the left\n- [ ] watch it render\n";
+pub const SEED: &str = "# Welcome to OpenMD\n\nA tiny Markdown editor with a live preview.\nEverything you type on the left renders on the right.\n\n## Try it\n\n- **Bold**, *italic*, `code`, and ~~strikethrough~~\n- [A link](https://github.com/hieudoanm/open.md)\n- > a quote block\n\n```rust\nfn main() {\n    println!(\"syntax highlighted\");\n}\n```\n\n| Feature | Status |\n| ------- | ------ |\n| Editor  | works  |\n| Preview | works  |\n\n- [x] type on the left\n- [ ] watch it render\n";
 
 /// Cheap document statistics for the status bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

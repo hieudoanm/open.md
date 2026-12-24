@@ -34,11 +34,7 @@ fn top_bar(s: &State, k: &Kit) -> El {
         .child(
             col()
                 .gap(1.0)
-                .child(
-                    text("open-md Notes")
-                        .font(k.ty.body_medium)
-                        .color(k.c.text_base),
-                )
+                .child(text("OpenMD").font(k.ty.body_medium).color(k.c.text_base))
                 .child(
                     text(if current_title.is_empty() {
                         "Markdown editor with live preview".to_string()
@@ -50,6 +46,13 @@ fn top_bar(s: &State, k: &Kit) -> El {
                 ),
         )
         .child(el().grow(1.0))
+        .child(
+            Button::new(s.theme.label())
+                .variant(ButtonVariant::Ghost)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut State| s.theme = s.theme.cycle())
+                .build(k),
+        )
         .child(
             text(format!("{} notes", s.notes.len()))
                 .font(k.ty.caption())

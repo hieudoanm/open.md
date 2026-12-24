@@ -86,6 +86,50 @@ pub struct State {
     pub notice: Option<(String, Instant)>,
     /// Note pending delete confirmation.
     pub delete_index: Option<usize>,
+    /// Light/dark override; `System` follows the OS appearance.
+    pub theme: ThemeMode,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+impl ThemeMode {
+    /// `RUNE_THEME=light|dark|system` overrides the OS appearance (used by e2e).
+    pub fn from_env() -> Self {
+        match std::env::var("RUNE_THEME").as_deref() {
+            Ok("light") => Self::Light,
+            Ok("dark") => Self::Dark,
+            _ => Self::System,
+        }
+    }
+
+    pub fn effective(self, system_dark: bool) -> bool {
+        match self {
+            Self::System => system_dark,
+            Self::Light => false,
+            Self::Dark => true,
+        }
+    }
+
+    pub fn cycle(self) -> Self {
+        match self {
+            Self::System => Self::Light,
+            Self::Light => Self::Dark,
+            Self::Dark => Self::System,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::System => "Auto",
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+        }
+    }
 }
 
 impl State {
@@ -118,10 +162,15 @@ impl State {
             last_edit: Instant::now(),
             notice: None,
             delete_index: None,
+            theme: ThemeMode::from_env(),
         };
         state.open_vault();
         if let Some(i) = state.current {
             state.load_note_content(i);
+        }
+        // `OPEN_MD_PANE=graph` deep-links the right pane (e2e).
+        if std::env::var("OPEN_MD_PANE").as_deref() == Ok("graph") {
+            state.pane = Pane::Graph;
         }
         state.refresh_derived();
         state
