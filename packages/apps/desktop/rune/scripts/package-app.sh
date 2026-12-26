@@ -1,42 +1,122 @@
 #!/usr/bin/env bash
-# Build open-md-notes and stage a macOS .app bundle so it gets a real dock
-# icon and LaunchServices identity (a bare `cargo run` binary shows the
-# generic icon). Native architecture only — this is the local-dev packager;
-# it also writes a drag-install DMG + checksum into target/dist/.
+# Build open-md-notes and package it as a macOS .app bundle plus a drag-install
+# DMG. Pass an Apple Rust target triple to package a non-native architecture.
 #
-#   ./scripts/package-app.sh           # stage target/dist/open-md Notes (Rune).app
+#   ./scripts/package-app.sh                         # native macOS architecture
+#   ./scripts/package-app.sh x86_64-apple-darwin     # Intel build from ARM
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "$APP_DIR/../../../.." && pwd)"
 DIST="$APP_DIR/target/dist"
-APP="$DIST/open-md Notes (Rune).app"
-ICON_SRC="$REPO_ROOT/packages/apps/desktop/tauri/src-tauri/icons/icon.icns"
+APP_NAME="open-md Notes (Rune)"
+BIN="open-md-notes"
+BUNDLE_ID="io.github.hieudoanm.open-md.notes.rune"
+ICON_PNG="$REPO_ROOT/assets/branding/png/square.png"
+
+usage() {
+  cat <<'USAGE'
+Usage: package-app.sh [aarch64-apple-darwin|x86_64-apple-darwin]
+
+Build the release open-md-notes binary, assemble open-md Notes (Rune).app, ad-hoc sign it,
+and write a per-architecture drag-install DMG under target/dist/.
+USAGE
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+if [[ $# -gt 1 ]]; then
+  usage >&2
+  exit 2
+fi
+
+[[ "$(uname -s)" == "Darwin" ]] || {
+  echo "error: .app packaging requires macOS" >&2
+  exit 1
+}
+
+HOST_TRIPLE="$(rustc -vV | awk '/^host:/ { print $2 }')"
+TARGET_EXPLICIT=false
+if [[ $# -eq 1 ]]; then
+  TARGET_EXPLICIT=true
+fi
+TARGET_TRIPLE="${1:-$HOST_TRIPLE}"
+case "$TARGET_TRIPLE" in
+  aarch64-apple-darwin | x86_64-apple-darwin) ;;
+  *)
+    echo "error: unsupported macOS target: $TARGET_TRIPLE" >&2
+    exit 2
+    ;;
+esac
+
+for tool in cargo rustup sips iconutil hdiutil codesign shasum; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "error: $tool is required" >&2
+    exit 1
+  }
+done
+[[ -f "$ICON_PNG" ]] || {
+  echo "error: icon source not found: $ICON_PNG" >&2
+  exit 1
+}
 
 cd "$APP_DIR"
-cargo build --release
+# Cargo output lands in the workspace-root target/ when the crate is a
+# workspace member, otherwise in the crate-local target/.
+TARGET_DIR="$(cargo metadata --format-version 1 --no-deps 2>/dev/null | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
+TARGET_DIR="${TARGET_DIR:-$APP_DIR/target}"
+if [[ "$TARGET_TRIPLE" == "$HOST_TRIPLE" && "$TARGET_EXPLICIT" == false ]]; then
+  cargo build --release --locked
+  BINARY="$TARGET_DIR/release/$BIN"
+else
+  installed_targets="$(rustup target list --installed)"
+  if ! grep -qx "$TARGET_TRIPLE" <<< "$installed_targets"; then
+    rustup target add "$TARGET_TRIPLE"
+  fi
+  cargo build --release --locked --target "$TARGET_TRIPLE"
+  BINARY="$TARGET_DIR/$TARGET_TRIPLE/release/$BIN"
+fi
+[[ -f "$BINARY" ]] || {
+  echo "error: build did not produce $BINARY" >&2
+  exit 1
+}
 
+mkdir -p "$DIST"
+ICONSET="$DIST/open-md-notes.iconset"
+ICON_ICNS="$DIST/open-md-notes.icns"
+rm -rf "$ICONSET"
+mkdir -p "$ICONSET"
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" "$ICON_PNG" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+  sips -z "$((size * 2))" "$((size * 2))" "$ICON_PNG" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$ICON_ICNS"
+
+APP="$DIST/stage-$TARGET_TRIPLE/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$APP_DIR/target/release/open-md-notes" "$APP/Contents/MacOS/open-md-notes"
-cp "$ICON_SRC" "$APP/Contents/Resources/open-md-notes.icns"
-chmod +x "$APP/Contents/MacOS/open-md-notes"
+cp "$BINARY" "$APP/Contents/MacOS/$BIN"
+cp "$ICON_ICNS" "$APP/Contents/Resources/$BIN.icns"
+chmod +x "$APP/Contents/MacOS/$BIN"
 
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$APP_DIR/Cargo.toml")"
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleDisplayName</key><string>open-md Notes (Rune)</string>
-  <key>CFBundleExecutable</key><string>open-md-notes</string>
-  <key>CFBundleIdentifier</key><string>io.github.hieudoanm.open-md.notes</string>
+  <key>CFBundleDisplayName</key><string>$APP_NAME</string>
+  <key>CFBundleExecutable</key><string>$BIN</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleIconFile</key><string>open-md-notes</string>
-  <key>CFBundleName</key><string>open-md Notes (Rune)</string>
+  <key>CFBundleIconFile</key><string>$BIN</string>
+  <key>CFBundleName</key><string>$APP_NAME</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.0.1</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
@@ -47,25 +127,25 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 codesign --force --sign - "$APP"
 
-# DMG: the app plus an /Applications symlink for drag-install, compressed UDZO.
-case "$(uname -m)" in
-  arm64)  ARCH="arm64" ;;
-  x86_64) ARCH="x86_64" ;;
-  *)      ARCH="$(uname -m)" ;;
-esac
-DMG="$DIST/open-md-notes-rune-macos-$ARCH.dmg"
-STAGING="$DIST/dmg-staging-$ARCH"
+DMG="$DIST/open-md-notes-$TARGET_TRIPLE.dmg"
+STAGING="$DIST/dmg-staging-$TARGET_TRIPLE"
 rm -rf "$DMG" "$DMG.sha256" "$STAGING"
 mkdir -p "$STAGING"
-cp -R "$APP" "$STAGING/open-md Notes (Rune).app"
+cp -R "$APP" "$STAGING/$APP_NAME.app"
 ln -sf /Applications "$STAGING/Applications"
 hdiutil create \
-  -volname "open-md Notes (Rune)" \
+  -volname "$APP_NAME" \
   -srcfolder "$STAGING" \
   -ov -format UDZO \
-  "$DMG"
+  "$DMG" >/dev/null
 rm -rf "$STAGING"
 shasum -a 256 "$DMG" | sed "s|$DIST/||" > "$DMG.sha256"
+
+if [[ "$TARGET_TRIPLE" == "$HOST_TRIPLE" ]]; then
+  rm -rf "$DIST/$APP_NAME.app"
+  cp -R "$APP" "$DIST/$APP_NAME.app"
+  echo "Wrote $DIST/$APP_NAME.app"
+fi
 
 echo "Wrote $APP"
 echo "Wrote $DMG"
