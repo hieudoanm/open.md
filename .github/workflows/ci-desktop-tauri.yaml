@@ -1,0 +1,209 @@
+name: CI / Desktop Tauri
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'packages/apps/desktop/tauri/**'
+      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  pull_request:
+    paths:
+      - 'packages/apps/desktop/tauri/**'
+      - '.github/workflows/ci-desktop-tauri.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group:
+    ci-desktop-tauri-${ github.workflow }-${ github.event.pull_request.number ||
+    github.ref }
+  cancel-in-progress: true
+
+jobs:
+  desktop-tauri-quality:
+    name: Desktop Tauri - Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm run typecheck
+
+      - name: Lint
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm run lint
+
+      - name: Test
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm run test
+
+      - name: Build web export
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm run build
+
+  desktop-tauri-build:
+    name: Desktop Tauri - Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # Release bundles are only needed for the master-branch release job;
+    # PRs are covered by the `desktop-tauri-quality` job.
+    if: github.event_name != 'pull_request'
+    needs: desktop-tauri-quality
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - macos-26-intel
+          - ubuntu-latest
+          - ubuntu-26.04-arm
+          - windows-latest
+          - windows-11-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.31.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies and build outputs
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: packages/apps/desktop/tauri/src-tauri -> target
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev \
+            libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            libglib2.0-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev rpm
+
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build macOS bundles
+        if: runner.os == 'macOS'
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm exec tauri build --bundles dmg
+
+      # Both Mac legs produce identically named bundles; rename per-arch
+      # before the artifacts merge in the release job.
+      - name: Rename macOS bundles for release
+        if: runner.os == 'macOS'
+        working-directory: packages/apps/desktop/tauri/src-tauri/target/release/bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(uname -m)" = "arm64" ]; then
+            triple=aarch64-apple-darwin
+          else
+            triple=x86_64-apple-darwin
+          fi
+          shopt -s nullglob
+          for f in dmg/*.dmg; do mv "$f" "dmg/desktop-open-md-${triple}.dmg"; done
+
+      - name: Build Linux bundles
+        if: runner.os == 'Linux'
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm exec tauri build --bundles deb,rpm,appimage
+
+      - name: Rename Linux bundles for release
+        if: runner.os == 'Linux'
+        working-directory: packages/apps/desktop/tauri/src-tauri/target/release/bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.os }}" in
+            ubuntu-26.04-arm) triple=aarch64-unknown-linux-gnu ;;
+            *) triple=x86_64-unknown-linux-gnu ;;
+          esac
+          shopt -s nullglob
+          for f in deb/*.deb; do mv "$f" "deb/desktop-open-md-${triple}.deb"; done
+          for f in rpm/*.rpm; do mv "$f" "rpm/desktop-open-md-${triple}.rpm"; done
+          for f in appimage/*.AppImage; do mv "$f" "appimage/desktop-open-md-${triple}.AppImage"; done
+
+      - name: Build Windows bundles
+        if: runner.os == 'Windows'
+        working-directory: packages/apps/desktop/tauri
+        run: pnpm exec tauri build --bundles msi,nsis
+
+      - name: Rename Windows bundles for release
+        if: runner.os == 'Windows'
+        working-directory: packages/apps/desktop/tauri/src-tauri/target/release/bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.os }}" in
+            windows-11-arm) triple=aarch64-pc-windows-msvc ;;
+            *) triple=x86_64-pc-windows-msvc ;;
+          esac
+          shopt -s nullglob
+          for f in msi/*.msi; do mv "$f" "msi/desktop-open-md-${triple}.msi"; done
+          for f in nsis/*-setup.exe; do mv "$f" "nsis/desktop-open-md-${triple}-setup.exe"; done
+
+      - name: Upload macOS artifacts
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: open-md-desktop-${{ matrix.os }}
+          path: |
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/dmg/*.dmg
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/macos/*.app.zip
+          if-no-files-found: error
+
+      - name: Upload Linux artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: open-md-desktop-${{ matrix.os }}
+          path: |
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/deb/*.deb
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/rpm/*.rpm
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload Windows artifacts
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: open-md-desktop-${{ matrix.os }}
+          path: |
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/msi/*.msi
+            packages/apps/desktop/tauri/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
