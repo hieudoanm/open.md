@@ -7,6 +7,8 @@
 //! open-md serve [content]     Build, then serve ./dist locally
 //! ```
 
+mod figlet;
+
 use open_md_build as build;
 mod grobid;
 mod init;
@@ -96,6 +98,7 @@ enum Command {
 }
 
 fn main() -> ExitCode {
+    eprintln!("{}", figlet::self_banner());
     // `--version`/`-V` print the crate version plus the build timestamp —
     // intercepted before clap so the stamp is always shown.
     let args: Vec<String> = std::env::args().skip(1).collect();

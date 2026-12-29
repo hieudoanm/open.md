@@ -6,6 +6,8 @@
 //! open-md-mcp    # speaks MCP on stdin/stdout; launch it from an MCP client
 //! ```
 
+mod figlet;
+
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::ErrorData;
 use rmcp::schemars::{self, JsonSchema};
@@ -162,6 +164,7 @@ fn to_json(value: &Value) -> Result<String, ErrorData> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    eprintln!("{}", figlet::self_banner());
     let args: Vec<String> = std::env::args().collect();
     let flag = |name: &str| {
         args.iter()
