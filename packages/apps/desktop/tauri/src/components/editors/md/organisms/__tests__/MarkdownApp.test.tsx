@@ -12,6 +12,8 @@ import { vi, type Mock } from 'vitest';
 const editorMock = vi.hoisted(() => ({
   onChange: undefined as ((content: string) => void) | undefined,
   setDoc: vi.fn(),
+  dispatch: vi.fn(),
+  focus: vi.fn(),
 }));
 
 const graphMock = vi.hoisted(() => ({
@@ -25,7 +27,12 @@ vi.mock('@/hooks/editors/md/useCodeMirror', () => ({
   useCodeMirror: (options: { onChange?: (content: string) => void }) => {
     editorMock.onChange = options.onChange;
     return {
-      view: { scrollDOM: document.createElement('div') },
+      view: {
+        scrollDOM: document.createElement('div'),
+        state: { selection: { main: { from: 0, to: 0 } } },
+        dispatch: editorMock.dispatch,
+        focus: editorMock.focus,
+      },
       setDoc: editorMock.setDoc,
       getDoc: () => '',
       focus: vi.fn(),
@@ -107,6 +114,8 @@ describe('MarkdownApp', () => {
     deleteMock.mockResolvedValue(undefined);
     editorMock.onChange = undefined;
     editorMock.setDoc.mockClear();
+    editorMock.dispatch.mockClear();
+    editorMock.focus.mockClear();
     graphMock.props = null;
     document.title = '';
   });
@@ -204,6 +213,25 @@ describe('MarkdownApp', () => {
         content: 'fresh content with [[Beta]]',
       })
     );
+  });
+
+  it('inserts a picked emoji at the editor selection', async () => {
+    const user = userEvent.setup();
+    await renderApp();
+
+    await user.click(screen.getByLabelText('Insert emoji'));
+    await user.type(screen.getByLabelText('Search emojis'), 'smile');
+    await user.click(screen.getByLabelText('Insert smile emoji'));
+
+    expect(editorMock.dispatch).toHaveBeenCalledWith({
+      changes: { from: 0, to: 0, insert: '😄' },
+      selection: { anchor: 2 },
+      scrollIntoView: true,
+    });
+    expect(editorMock.focus).toHaveBeenCalled();
+    expect(
+      screen.queryByRole('dialog', { name: 'Emoji picker' })
+    ).not.toBeInTheDocument();
   });
 
   it('deletes the active note and selects the remaining first note', async () => {

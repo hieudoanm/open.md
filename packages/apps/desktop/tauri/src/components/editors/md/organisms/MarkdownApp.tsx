@@ -2,7 +2,14 @@
 
 import type { FC } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TbHierarchy2, TbMenu2, TbPlus, TbTrash } from 'react-icons/tb';
+import {
+  TbHierarchy2,
+  TbMenu2,
+  TbMoodSmile,
+  TbPlus,
+  TbTrash,
+} from 'react-icons/tb';
+import { EmojiPicker } from '@/components/editors/md/organisms/EmojiPicker';
 import { GraphView } from '@/components/editors/md/organisms/GraphView';
 import { MarkdownPreviewer } from '@/components/editors/md/organisms/MarkdownPreviewer';
 import { MarkdownSidebar } from '@/components/editors/md/organisms/MarkdownSidebar';
@@ -44,6 +51,7 @@ export const MarkdownApp: FC = () => {
   const [search, setSearch] = useState('');
   const [showSidebar, setShowSidebar] = useState(false);
   const [showGraph, setShowGraph] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const [editorContainer, setEditorContainer] = useState<HTMLDivElement | null>(
     null
@@ -102,6 +110,28 @@ export const MarkdownApp: FC = () => {
     initialDoc: '',
     onChange: handleDocChange,
   });
+
+  const insertEmoji = useCallback(
+    (emoji: string): void => {
+      if (!view) return;
+      const { from, to } = view.state.selection.main;
+      view.dispatch({
+        changes: { from, to, insert: emoji },
+        selection: { anchor: from + emoji.length },
+        scrollIntoView: true,
+      });
+      view.focus();
+    },
+    [view]
+  );
+
+  const selectEmoji = useCallback(
+    (emoji: string): void => {
+      insertEmoji(emoji);
+      setShowEmojiPicker(false);
+    },
+    [insertEmoji]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -322,6 +352,14 @@ export const MarkdownApp: FC = () => {
 
           <button
             className="btn btn-ghost btn-sm tooltip tooltip-bottom"
+            data-tip="Insert emoji"
+            onClick={() => setShowEmojiPicker(true)}
+            disabled={!activeNote}
+            aria-label="Insert emoji">
+            <TbMoodSmile size={17} />
+          </button>
+          <button
+            className="btn btn-ghost btn-sm tooltip tooltip-bottom"
             data-tip="New note"
             onClick={createNote}
             aria-label="New note">
@@ -453,6 +491,13 @@ export const MarkdownApp: FC = () => {
           </div>
         )}
       </main>
+
+      {showEmojiPicker && (
+        <EmojiPicker
+          onSelect={selectEmoji}
+          onClose={() => setShowEmojiPicker(false)}
+        />
+      )}
 
       {showGraph && (
         <GraphView
