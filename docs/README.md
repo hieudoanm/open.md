@@ -30,10 +30,10 @@ Delivery roadmap
 
 ## 1. Product vision
 
-A static site generator for documentation, inspired by docsify: point it
-at a folder of Markdown and get a complete static site — clean URLs,
-file-tree navigation, light/dark themes, and a generated graph page —
-from a single Rust binary with no runtime dependencies.
+A static site generator for documentation, inspired by docsify: point it at a
+folder of Markdown and get a complete static site — clean URLs, file-tree
+navigation, light/dark themes, and a generated graph page — from a single Rust
+binary with no runtime dependencies.
 
 ## 2. Target users
 
@@ -45,10 +45,10 @@ from a single Rust binary with no runtime dependencies.
 
 ## 3. Scope and priorities
 
-- **P0** — `open-md build` (Markdown→HTML site), `open-md graph`,
-  themes, CLI, MCP server.
-- **P1** — `open-md-wiki` (Wikipedia→Markdown), `open-md-grobid`
-  (academic PDF→TEI/Markdown), desktop app, landing site.
+- **P0** — `open-md build` (Markdown→HTML site), `open-md graph`, themes, CLI,
+  MCP server.
+- **P1** — `open-md-wiki` (Wikipedia→Markdown), `open-md-grobid` (academic
+  PDF→TEI/Markdown), desktop app, landing site.
 
 ## 4. Functional requirements
 
@@ -66,14 +66,14 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 6. Application surface
 
-| Surface                       | Purpose                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `crates/open-md-cli`          | Thin `open-md` binary (clap)                                                     |
-| `crates/open-md-*`            | Library crates (build, markdown, site, theme, graph, wiki, grobid, mcp, landing) |
-| `packages/landing`            | Next.js marketing/docs site → GitHub Pages                                       |
-| `packages/apps/desktop/tauri` | Markdown notes app (wiki links + D3 graph)                                       |
-| `packages/libs/md.scss`       | `md.css` source embedded in theme                                                |
-| `packages/landing/docs/`      | Per-topic engineering docs                                                       |
+| Surface                     | Purpose                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `crates/open-md-cli`        | Thin `open-md` binary (clap)                                                     |
+| `crates/open-md-*`          | Library crates (build, markdown, site, theme, graph, wiki, grobid, mcp, landing) |
+| `packages/landing`          | Next.js marketing/docs site → GitHub Pages                                       |
+| `packages/apps/cross/tauri` | Markdown notes app (wiki links + D3 graph)                                       |
+| `packages/libs/md.scss`     | `md.css` source embedded in theme                                                |
+| `packages/landing/docs/`    | Per-topic engineering docs                                                       |
 
 ## 7. Technical architecture
 
@@ -81,9 +81,9 @@ See [`04-architecture.md`](04-architecture.md) .
 
 ## 8. Current implementation status
 
-Full crate suite implemented: CLI, build pipeline, markdown engine,
-site foundation, theme, graph, wiki/grobid pipelines, MCP server,
-landing asset generation; landing + desktop packages present.
+Full crate suite implemented: CLI, build pipeline, markdown engine, site
+foundation, theme, graph, wiki/grobid pipelines, MCP server, landing asset
+generation; landing + desktop packages present.
 
 ## 9. Non-functional requirements
 
@@ -99,7 +99,8 @@ See [`09-testing-strategy.md`](09-testing-strategy.md).
 
 ## 12. Deployment
 
-See [`11-deployment.md`](11-deployment.md) and [`12-operations.md`](12-operations.md).
+See [`11-deployment.md`](11-deployment.md) and
+[`12-operations.md`](12-operations.md).
 
 ## 13. Contributing
 

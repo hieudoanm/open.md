@@ -1,5 +1,5 @@
 {
-  "name": "open-md-desktop",
+  "name": "@open-md/tauri",
   "version": "0.0.1",
   "private": true,
   "packageManager": "pnpm@12.31.0",

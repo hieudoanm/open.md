@@ -19,7 +19,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VSCODE_DIR="$ROOT/packages/extensions/editors/vscode"
 ZED_DIR="$ROOT/packages/extensions/editors/zed"
 JETBRAINS_DIR="$ROOT/packages/extensions/editors/jetbrains"
-TAURI_DIR="$ROOT/packages/apps/desktop/tauri"
+TAURI_DIR="$ROOT/packages/apps/cross/tauri"
 RUNE_DIR="$ROOT/packages/apps/cross/rune"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -195,7 +195,7 @@ install_desktop_tauri() {
 
   # Quit a running instance so the bundle can be replaced cleanly.
   osascript -e 'tell application "open-md Notes" to quit' 2>/dev/null || true
-  pkill -f "open-md-desktop" 2>/dev/null || true
+  pkill -f "@open-md/tauri" 2>/dev/null || true
   sleep 0.5
 
   local dest="/Applications"

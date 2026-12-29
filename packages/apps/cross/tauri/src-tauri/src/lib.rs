@@ -265,7 +265,7 @@ mod tests {
     use super::*;
 
     fn test_dir(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("open-md-desktop-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("@open-md/tauri-{name}-{}", std::process::id()))
     }
 
     #[test]

@@ -1,14 +1,16 @@
 # OpenMD
 
-[![CI](https://github.com/hieudoanm/open.md/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.md/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/hieudoanm/open.md/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.md/actions/workflows/ci.yaml?branch=master)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Topics: `static-site-generator`, `markdown`, `rust`, `documentation`, `cli`
 
-> Write Markdown. Run one command. Get a website — and a map of how it links together.
+> Write Markdown. Run one command. Get a website — and a map of how it links
+> together.
 
 `open-md` is a static site generator for documentation, inspired by
-[docsify](https://docsify.js.org) and the Go `pagify` tool it replaces. Point
-it at a folder of Markdown and it produces a complete static site: clean URLs,
+[docsify](https://docsify.js.org) and the Go `pagify` tool it replaces. Point it
+at a folder of Markdown and it produces a complete static site: clean URLs,
 file-tree navigation, search-free reading, light/dark themes, and a generated
 **graph page** showing how every page links to every other.
 
@@ -46,28 +48,28 @@ No configuration, no Node.js, no runtime dependencies — one Rust binary.
 
 ## Features
 
-- **Zero configuration** — the directory layout is the config; `index.md`
-  files become landing pages, folders become nav groups.
+- **Zero configuration** — the directory layout is the config; `index.md` files
+  become landing pages, folders become nav groups.
 - **Clean URLs** — every page publishes at `/section/page/` (`index.html`
   inside), so `dist/` works on any static host with no rewrite rules.
 - **File-tree navigation** — sidebar generated from the content tree;
   frontmatter `order`/`label`/`draft` control sorting and visibility.
-- **GitHub-flavoured Markdown** — tables, task lists, footnotes,
-  strikethrough, `{#heading-ids}`, GitHub alerts, and internal `.md`
-  links rewritten to clean URLs at build time.
-- **Eight built-in themes** — light/dark plus six palettes, all embedded in
-  the binary; a toggle persists in `localStorage` and respects
+- **GitHub-flavoured Markdown** — tables, task lists, footnotes, strikethrough,
+  `{#heading-ids}`, GitHub alerts, and internal `.md` links rewritten to clean
+  URLs at build time.
+- **Eight built-in themes** — light/dark plus six palettes, all embedded in the
+  binary; a toggle persists in `localStorage` and respects
   `prefers-color-scheme`.
-- **Graph page** — every build writes an interactive `graph.html` mapping
-  how pages link to each other; `open-md graph` exports HTML/JSON/DOT.
-- **`basePath` support** — deploy under any sub-path (e.g. GitHub Pages
-  project sites) with one frontmatter field.
+- **Graph page** — every build writes an interactive `graph.html` mapping how
+  pages link to each other; `open-md graph` exports HTML/JSON/DOT.
+- **`basePath` support** — deploy under any sub-path (e.g. GitHub Pages project
+  sites) with one frontmatter field.
 - **Wikipedia import** — `open-md wiki convert`/`info` turn articles into
   Markdown; `scripts/examples.sh` crawls whole link graphs.
 - **PDF → Markdown** — `open-md grobid` converts PDF articles via GROBID into
   Markdown with citation metadata, indexes them into a searchable corpus, and
   serves the corpus to AI agents over MCP. The Tauri app
-  (`packages/apps/desktop/tauri`) is a focused Markdown notes vault with
+  (`packages/apps/cross/tauri`) is a focused Markdown notes vault with
   wiki-style links and a D3 graph.
 - **MCP server** — `open-md-mcp` exposes build/inspect tools to AI agents.
 
@@ -76,10 +78,10 @@ See the full list in [features](packages/landing/docs/guide/features.md).
 ## OpenMD vs docsify
 
 `open-md` is inspired by [docsify](https://docsify.js.org) but takes the
-opposite approach: docsify renders Markdown **in the browser at runtime**
-(one `index.html` + JS), while `open-md` compiles to **static HTML ahead of
-time** — faster pages, works without JavaScript, cacheable, and deployable
-to literally any static host.
+opposite approach: docsify renders Markdown **in the browser at runtime** (one
+`index.html` + JS), while `open-md` compiles to **static HTML ahead of time** —
+faster pages, works without JavaScript, cacheable, and deployable to literally
+any static host.
 
 |                 | docsify           | OpenMD                  |
 | --------------- | ----------------- | ----------------------- |
@@ -166,8 +168,8 @@ draft: false
 ---
 ```
 
-The index page additionally accepts site-wide fields: `language`,
-`basePath`, `theme` (`light` or `dark`), `footer`. The same fields can live in
+The index page additionally accepts site-wide fields: `language`, `basePath`,
+`theme` (`light` or `dark`), `footer`. The same fields can live in
 `open-md.yaml` instead.
 
 ## Markdown features
@@ -177,8 +179,7 @@ strikethrough, footnotes, raw HTML, automatic heading ids, `{#custom-id}`
 heading attributes, and GitHub alerts:
 
 ```markdown
-> [!NOTE]
-> Rendered as a styled callout.
+> [!NOTE] Rendered as a styled callout.
 ```
 
 Links between Markdown files (`[x](../other.md)`, `[x](dir/)`,
@@ -194,24 +195,31 @@ JSON or Graphviz DOT.
 
 ## Documentation
 
-The full docs live in [`packages/landing/docs/`](packages/landing/docs/) and are deployed to GitHub Pages:
+The full docs live in [`packages/landing/docs/`](packages/landing/docs/) and are
+deployed to GitHub Pages:
 
-- [Features](packages/landing/docs/guide/features.md) · [Getting started](packages/landing/docs/guide/getting-started.md) ·
-  [Commands](packages/landing/docs/guide/commands.md) · [Configuration](packages/landing/docs/guide/configuration.md)
-- [Markdown](packages/landing/docs/content/markdown.md) · [Theming](packages/landing/docs/content/theming.md) ·
-  [Graph](packages/landing/docs/content/graph.md) · [Wikipedia](packages/landing/docs/content/wiki.md)
-- [Editor extensions](packages/landing/docs/project/extensions.md) · [MCP server](packages/landing/docs/project/mcp.md) · [Scripts](packages/landing/docs/project/scripts.md) ·
-  [Deploy](packages/landing/docs/project/deploy.md) · [Architecture](packages/landing/docs/project/architecture.md)
+- [Features](packages/landing/docs/guide/features.md) ·
+  [Getting started](packages/landing/docs/guide/getting-started.md) ·
+  [Commands](packages/landing/docs/guide/commands.md) ·
+  [Configuration](packages/landing/docs/guide/configuration.md)
+- [Markdown](packages/landing/docs/content/markdown.md) ·
+  [Theming](packages/landing/docs/content/theming.md) ·
+  [Graph](packages/landing/docs/content/graph.md) ·
+  [Wikipedia](packages/landing/docs/content/wiki.md)
+- [Editor extensions](packages/landing/docs/project/extensions.md) ·
+  [MCP server](packages/landing/docs/project/mcp.md) ·
+  [Scripts](packages/landing/docs/project/scripts.md) ·
+  [Deploy](packages/landing/docs/project/deploy.md) ·
+  [Architecture](packages/landing/docs/project/architecture.md)
 
 ## Theming
 
 Markdown typography and its palettes come from
-[`md.css`](https://github.com/hieudoanm/open.md/tree/main/packages/libs/md.scss) —
-the Sass module migrated into this repo at `packages/libs/md.scss` (light default,
-`md-dark`, plus six colour themes), with the compiled stylesheet embedded in
-the binary.
-The site chrome has its own light/dark tokens. The theme toggle persists in
-`localStorage` and respects `prefers-color-scheme`.
+[`md.css`](https://github.com/hieudoanm/open.md/tree/main/packages/libs/md.scss)
+— the Sass module migrated into this repo at `packages/libs/md.scss` (light
+default, `md-dark`, plus six colour themes), with the compiled stylesheet
+embedded in the binary. The site chrome has its own light/dark tokens. The theme
+toggle persists in `localStorage` and respects `prefers-color-scheme`.
 
 ## Output
 
@@ -269,17 +277,16 @@ JetBrains plugin (`open-md-jetbrains`, wraps the `open-md` CLI). Prebuilt
 artifacts ship with every release; see
 [Editor extensions](packages/landing/docs/project/extensions.md).
 
-The root `Cargo.toml` is a virtual workspace; `open-md-cli` ships the
-`open-md` binary and `open-md-mcp` the `open-md-mcp` binary, both via
-`[[bin]]`.
+The root `Cargo.toml` is a virtual workspace; `open-md-cli` ships the `open-md`
+binary and `open-md-mcp` the `open-md-mcp` binary, both via `[[bin]]`.
 
 Dependency direction: `open-md-cli`/`open-md-mcp` → `open-md-build`/
 `open-md-theme`/`open-md-graph` → `open-md-markdown` → `open-md-site`.
 
 ### MCP server
 
-`open-md-mcp` speaks the Model Context Protocol on stdio. Point an MCP
-client at the binary to let it build sites and inspect content:
+`open-md-mcp` speaks the Model Context Protocol on stdio. Point an MCP client at
+the binary to let it build sites and inspect content:
 
 ```json
 {

@@ -215,7 +215,7 @@ importers:
 
   crates/open-md-wasm: {}
 
-  packages/apps/desktop/tauri:
+  packages/apps/cross/tauri:
     dependencies:
       '@codemirror/commands':
         specifier: 6.11.2

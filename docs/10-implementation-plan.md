@@ -7,8 +7,8 @@ Delivered phases:
 3. **Graph** — `open-md-graph` + `open-md graph` artifacts.
 4. **CLI/MCP** — `open-md-cli`, `open-md-mcp` tools.
 5. **Ingestion** — `open-md-wiki`, `open-md-grobid` pipelines.
-6. **Web** — `packages/landing` docs site, `packages/apps/desktop/tauri`,
+6. **Web** — `packages/landing` docs site, `packages/apps/cross/tauri`,
    `open-md-landing` OG assets, `packages/libs/md.scss`.
 
-Future candidates: richer frontmatter fields, plugin/theme system,
-search indexing.
+Future candidates: richer frontmatter fields, plugin/theme system, search
+indexing.

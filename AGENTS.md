@@ -27,8 +27,7 @@ Single Rust binary, no Node.js or runtime dependencies.
   `open-md-markdown`), JetBrains (`open-md-jetbrains`, Kotlin plugin shelling
   out to the `open-md` CLI)
 - `packages/landing` — Next.js marketing/docs site → GitHub Pages
-- `packages/apps/desktop/tauri` — Tauri Markdown notes app (wiki links + D3
-  graph)
+- `packages/apps/cross/tauri` — Tauri Markdown notes app (wiki links + D3 graph)
 - `packages/apps/cross/rune` — native Rune Markdown editor with live preview
   (standalone crate, excluded from the workspace, own `Cargo.lock`)
 - `packages/libs/md.scss` — `md.css` stylesheet source (standalone pnpm project;
