@@ -6,15 +6,15 @@ the Tauri app in [`../tauri`](../tauri/README.md).
 
 ## Features
 
-- Vault sidebar: every `.md` note in the vault, full-text filter, hover
-  close button to delete (with confirmation), double-click to rename
+- Vault sidebar: every `.md` note in the vault, full-text filter, hover close
+  button to delete (with confirmation), double-click to rename
 - `CodeEditor` pane: Markdown source with syntax highlighting, line numbers,
   soft-wrap, auto-indent, multi-caret, undo, and a context menu
 - Live preview pane: full `Markdown` rendering (headings, lists, tasks, code
   fences with highlighting, tables, quotes, links) — selectable/copyable
 - Obsidian-style `[[wiki links]]`: `[[Note]]` / `[[Note|alias]]` render as
-  clickable links; unresolved targets create the note on click. Backlinks
-  are listed per note in the sidebar
+  clickable links; unresolved targets create the note on click. Backlinks are
+  listed per note in the sidebar
 - Collapsible vault sidebar (‹/› toggle in the top bar)
 - Link graph pane (Preview/Graph switch): notes as nodes sized by degree,
   `[[wikilinks]]` as edges — drag nodes to pin, drag space to pan, scroll to
@@ -50,8 +50,8 @@ cargo fmt -- --check
 - `src/vault.rs` — vault dir resolution, note load/save/delete/rename
 - `src/wiki.rs` — `[[wikilink]]` parsing, preview transform, backlinks
 - `src/graph.rs` — link-graph topology + force-directed layout (pure, no rune)
-- `src/state.rs` — vault state, editor document, debounced save, graph
-  gestures (pan/zoom/drag/click), derived data
+- `src/state.rs` — vault state, editor document, debounced save, graph gestures
+  (pan/zoom/drag/click), derived data
 - `src/theme.rs` — Linear palette through rune-kit
 - `src/view.rs` — sidebar, editor/preview panes, delete dialog, chrome
 - `tests/` — integration tests (`doc`, `vault`, `wiki`)

@@ -20,7 +20,7 @@ VSCODE_DIR="$ROOT/packages/extensions/editors/vscode"
 ZED_DIR="$ROOT/packages/extensions/editors/zed"
 JETBRAINS_DIR="$ROOT/packages/extensions/editors/jetbrains"
 TAURI_DIR="$ROOT/packages/apps/desktop/tauri"
-RUNE_DIR="$ROOT/packages/apps/desktop/rune"
+RUNE_DIR="$ROOT/packages/apps/cross/rune"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }

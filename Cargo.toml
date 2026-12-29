@@ -1,4 +1,4 @@
 [workspace]
 members = ["crates/*"]
-exclude = ["packages/extensions/editors/zed", "packages/apps/desktop/rune"]
+exclude = ["packages/extensions/editors/zed", "packages/apps/cross/rune"]
 resolver = "2"
