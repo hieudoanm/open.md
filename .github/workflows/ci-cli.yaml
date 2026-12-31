@@ -70,7 +70,7 @@ jobs:
           install: 'rust'
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --locked
 
       # Interim gate: workspace line coverage is ~48% today (open-md-cli and
       # open-md-mcp are near 0%), so 45 keeps CI green while coverage grows
