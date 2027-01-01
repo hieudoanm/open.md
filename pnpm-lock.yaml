@@ -335,7 +335,7 @@ importers:
 
   packages/extensions/editors/vscode:
     dependencies:
-      '@open-md/wasm':
+      '@open.md/wasm':
         specifier: workspace:*
         version: link:../../../../crates/open-md-wasm
     devDependencies:

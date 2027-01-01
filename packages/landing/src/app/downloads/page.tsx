@@ -83,7 +83,7 @@ const EDITOR_EXT: DownloadCell[] = [
   {
     name: 'VS Code',
     icon: PiCode,
-    desc: 'Markdown preview, TOC, lint and word count — powered by @open-md/wasm.',
+    desc: 'Markdown preview, TOC, lint and word count — powered by @open.md/wasm.',
     assets: [
       {
         label: 'VS Code (.vsix)',

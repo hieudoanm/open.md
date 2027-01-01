@@ -1,4 +1,4 @@
-// Thin typed wrappers over the @open-md/wasm build — the single place that
+// Thin typed wrappers over the @open.md/wasm build — the single place that
 // knows the JSON shapes returned by open-md-wasm.
 
 import * as fs from 'node:fs';
@@ -8,7 +8,7 @@ import {
   initSync,
   lint_markdown,
   render_markdown,
-} from '@open-md/wasm';
+} from '@open.md/wasm';
 
 export interface OutlineEntry {
   level: number;

@@ -108,7 +108,7 @@ install_vscode() {
   if command -v code >/dev/null 2>&1; then
     log "Installing extension: code --install-extension $vsix"
     if code --install-extension "$vsix"; then
-      log "Installed open-md-vscode"
+      log "Installed @open.md/open-md-vscode"
     else
       log "code --install-extension failed; copied $dir/extension-vscode-open-md.vsix"
       cp "$vsix" "$dir/extension-vscode-open-md.vsix"
@@ -195,7 +195,7 @@ install_desktop_tauri() {
 
   # Quit a running instance so the bundle can be replaced cleanly.
   osascript -e 'tell application "open-md Notes" to quit' 2>/dev/null || true
-  pkill -f "@open-md/tauri" 2>/dev/null || true
+  pkill -f "@open.md/tauri" 2>/dev/null || true
   sleep 0.5
 
   local dest="/Applications"

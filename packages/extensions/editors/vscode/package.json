@@ -1,5 +1,5 @@
 {
-  "name": "open-md-vscode",
+  "name": "@open.md/@open.md/open-md-vscode",
   "displayName": "OpenMD",
   "description": "Markdown preview, table of contents, linting, word count and editing tools powered by open-md — plus site build/serve/graph commands",
   "icon": "icons/icon.png",
@@ -187,7 +187,7 @@
     }
   },
   "scripts": {
-    "build:wasm": "pnpm --filter @open-md/wasm run build:wasm",
+    "build:wasm": "pnpm --filter @open.md/wasm run build:wasm",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -198,7 +198,7 @@
     "clean": "rimraf dist build"
   },
   "dependencies": {
-    "@open-md/wasm": "workspace:*"
+    "@open.md/wasm": "workspace:*"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,5 +1,5 @@
 {
-  "name": "@open-md/wasm",
+  "name": "@open.md/wasm",
   "version": "0.0.1",
   "description": "open-md - WebAssembly bindings for open-md-markdown",
   "types": "./pkg/open_md_wasm.d.ts",

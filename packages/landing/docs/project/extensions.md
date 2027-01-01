@@ -8,7 +8,7 @@ order: 7
 `open-md` ships editor integrations alongside the CLI — Markdown preview,
 linting, table of contents, and site commands inside VS Code, Zed, and JetBrains
 IDEs. All of them are powered by the same Rust crates as the CLI: the VS Code
-extension uses the `@open-md/wasm` WebAssembly build of `open-md-markdown`, the
+extension uses the `@open.md/wasm` WebAssembly build of `open-md-markdown`, the
 JetBrains plugin shells out to the `open-md` binary, and the Zed extension is a
 small Rust/WASM language extension.
 
@@ -16,12 +16,12 @@ Prebuilt artifacts are attached to every
 [GitHub release](https://github.com/hieudoanm/open.md/releases/latest) — see
 [Downloads](/downloads/).
 
-## VS Code — `open-md-vscode`
+## VS Code — `@open.md/open-md-vscode`
 
 One extension replaces the usual Markdown stack (docs-markdown,
 markdown-all-in-one, markdownlint, wordcount):
 
-- Live Markdown preview rendered by `@open-md/wasm` with the `md.css` theme
+- Live Markdown preview rendered by `@open.md/wasm` with the `md.css` theme
 - Insertable table of contents from the rendered outline
 - Editing toggles (bold, italic, strikethrough, inline code, heading cycle,
   lists)
@@ -35,7 +35,7 @@ Install the `.vsix` from the
 source:
 
 ```bash
-pnpm --filter open-md-vscode package   # → build/extension-vscode-open-md.vsix
+pnpm --filter @open.md/open-md-vscode package   # → build/extension-vscode-open-md.vsix
 ```
 
 ## Zed — `open-md-zed`
@@ -66,7 +66,7 @@ cd packages/extensions/editors/jetbrains
 ```text
 crates/open-md-wasm/                    # #[wasm_bindgen] exports over open-md-markdown
 packages/extensions/editors/
-├── vscode/    # open-md-vscode — TypeScript + @open-md/wasm
+├── vscode/    # @open.md/open-md-vscode — TypeScript + @open.md/wasm
 ├── zed/       # open-md-zed — Rust → wasm32-wasip2
 └── jetbrains/ # open-md-jetbrains — Kotlin / IntelliJ Platform
 ```

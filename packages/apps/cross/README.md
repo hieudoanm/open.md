@@ -19,9 +19,9 @@ force graph. See `tauri/README.md` for features, layout, and commands.
 
 Key facts:
 
-- Frontend: `tauri/` is a pnpm package (`@open-md/tauri`) producing a static
+- Frontend: `tauri/` is a pnpm package (`@open.md/tauri`) producing a static
   export in `out/` — keep `output: "export"`, no `basePath`/`assetPrefix`.
-- Backend: `tauri/src-tauri/` is a standalone Cargo crate (`@open-md/tauri`)
+- Backend: `tauri/src-tauri/` is a standalone Cargo crate (`@open.md/tauri`)
   exposing `load_vault`, `save_vault_note`, and `delete_vault_note` over the
   filesystem — it is intentionally outside the root Cargo workspace.
 - Vault storage: debug builds use `./notes` (or `OPEN_MD_VAULT_DIR`); release

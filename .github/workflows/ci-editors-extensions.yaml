@@ -49,10 +49,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build open-md-wasm bindings
-        run: pnpm --filter @open-md/wasm run build:wasm
+        run: pnpm --filter @open.md/wasm run build:wasm
 
       - name: Package vsix
-        run: pnpm --filter open-md-vscode package
+        run: pnpm --filter @open.md/open-md-vscode package
 
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2

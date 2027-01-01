@@ -1,4 +1,4 @@
-# @open-md/landing
+# @open.md/landing
 
 Documentation site for [open-md](https://hieudoanm.github.io/open.md/) — the
 static site generator. Next.js 16 App Router, static export

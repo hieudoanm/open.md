@@ -20,10 +20,10 @@ Single Rust binary, no Node.js or runtime dependencies.
 - `crates/open-md-mcp` — MCP server exposing `open_md_*` tools
 - `crates/open-md-landing` — OG image / landing asset generation (Rust)
 - `crates/open-md-wasm` — `#[wasm_bindgen]` exports over `open-md-markdown`
-  (render + lint) for the editor extensions; pnpm package `@open-md/wasm`
+  (render + lint) for the editor extensions; pnpm package `@open.md/wasm`
 - `packages/extensions/editors/{vscode,zed,jetbrains}` — editor extensions: VS
-  Code (`open-md-vscode`, preview/TOC/lint/word-count/editing + CLI commands via
-  `@open-md/wasm`), Zed (`open-md-zed`, slash commands embedding
+  Code (`@open.md/open-md-vscode`, preview/TOC/lint/word-count/editing + CLI
+  commands via `@open.md/wasm`), Zed (`open-md-zed`, slash commands embedding
   `open-md-markdown`), JetBrains (`open-md-jetbrains`, Kotlin plugin shelling
   out to the `open-md` CLI)
 - `packages/landing` — Next.js marketing/docs site → GitHub Pages
