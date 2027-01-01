@@ -1,5 +1,5 @@
 [package]
-name = "@open.md/tauri"
+name = "open-md-tauri"
 version = "0.0.1"
 description = "open-md desktop notes — local Markdown vault with links and graph"
 edition = "2021"
