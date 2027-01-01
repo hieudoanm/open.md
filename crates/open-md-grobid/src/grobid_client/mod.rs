@@ -19,6 +19,8 @@ const DOCKER_CMD_TIMEOUT: Duration = Duration::from_secs(30);
 /// How long to wait for `docker info` when probing the daemon.
 const DOCKER_INFO_TIMEOUT: Duration = Duration::from_secs(15);
 
+const DOCKER_PULL_TIMEOUT: Duration = Duration::from_secs(15 * 60);
+
 /// Short-timeout client for health probes; safe to reuse across poll loops.
 fn health_probe_client() -> reqwest::Client {
     reqwest::Client::builder()

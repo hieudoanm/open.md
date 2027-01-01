@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use super::{DOCKER_CMD_TIMEOUT, DOCKER_INFO_TIMEOUT, alive, wait_alive};
+use super::{DOCKER_CMD_TIMEOUT, DOCKER_INFO_TIMEOUT, DOCKER_PULL_TIMEOUT, alive, wait_alive};
 use crate::config;
 use crate::utils::log;
 
@@ -18,13 +18,17 @@ fn which(cmd: &str) -> Option<PathBuf> {
     None
 }
 
+fn docker_timeout(args: &[String]) -> std::time::Duration {
+    match args.first().map(String::as_str) {
+        Some("info") => DOCKER_INFO_TIMEOUT,
+        Some("pull") => DOCKER_PULL_TIMEOUT,
+        _ => DOCKER_CMD_TIMEOUT,
+    }
+}
+
 /// Run a Docker CLI command with a timeout; returns the exit status on success.
 async fn docker_status(args: &[String]) -> Option<std::process::ExitStatus> {
-    let timeout = if args.first().map(String::as_str) == Some("info") {
-        DOCKER_INFO_TIMEOUT
-    } else {
-        DOCKER_CMD_TIMEOUT
-    };
+    let timeout = docker_timeout(args);
     let mut cmd = tokio::process::Command::new("docker");
     cmd.args(args)
         .stdout(std::process::Stdio::null())
@@ -39,11 +43,7 @@ async fn docker_status(args: &[String]) -> Option<std::process::ExitStatus> {
 /// Run a Docker CLI command capturing output; returns trimmed stdout on success
 /// or the stderr/exit info as an error string for diagnostics.
 async fn docker_capture(args: &[String]) -> Result<String, String> {
-    let timeout = if args.first().map(String::as_str) == Some("info") {
-        DOCKER_INFO_TIMEOUT
-    } else {
-        DOCKER_CMD_TIMEOUT
-    };
+    let timeout = docker_timeout(args);
     let mut cmd = tokio::process::Command::new("docker");
     cmd.args(args)
         .stdout(std::process::Stdio::piped())
@@ -120,6 +120,16 @@ pub(super) async fn start_docker_container(probe: &reqwest::Client) -> bool {
 
     // Remove any existing (stopped or wedged) container.
     let _ = docker_status(&["rm".into(), "-f".into(), container.clone()]).await;
+
+    let image_inspect_args = vec!["image".to_string(), "inspect".to_string(), image.clone()];
+    if docker_capture(&image_inspect_args).await.is_err() {
+        log().info(&format!("Pulling GROBID image {image}..."));
+        let pull_args = vec!["pull".to_string(), image.clone()];
+        if let Err(e) = docker_capture(&pull_args).await {
+            log().error(&format!("Failed to pull GROBID image {image}: {e}"));
+            return false;
+        }
+    }
 
     let run_args = vec![
         "run".to_string(),

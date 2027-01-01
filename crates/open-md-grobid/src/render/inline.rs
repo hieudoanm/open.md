@@ -39,9 +39,6 @@ pub fn inline(element: Node) -> String {
             } else {
                 parts.push(inline(child));
             }
-            if let Some(tail) = child.tail() {
-                parts.push(tail.to_string());
-            }
         } else if child.is_text() {
             parts.push(child.text().unwrap_or("").to_string());
         }

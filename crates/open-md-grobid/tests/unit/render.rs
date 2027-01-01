@@ -60,6 +60,8 @@ fn renders_full_document() {
     assert!(md.contains("## Article"));
     assert!(md.contains("## Introduction"));
     assert!(md.contains("*emphasis*"));
+    assert!(md.contains("First paragraph with *emphasis*."));
+    assert!(!md.contains("*emphasis*.."));
     assert!(md.contains("- Item one"));
     assert!(md.contains("| A | B |"));
     assert!(md.contains("## References"));
